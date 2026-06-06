@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ChartForge – Clone Hero / YARG Generator</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="card">
+    <h1>🎸 ChartForge</h1>
+    <p class="sub">Erzeuge Clone Hero / YARG Charts direkt im Browser – mit Stem-Trennung, kein Python, keine Installation.</p>
+
+    <form id="form">
+      <div class="tabs">
+        <button type="button" id="tab-single" class="tab-btn active">Kompletter Song</button>
+        <button type="button" id="tab-stems" class="tab-btn">Einzelne Stems hochladen</button>
+      </div>
+
+      <div id="panel-single" class="tab-panel">
+        <label class="drop" id="drop">
+          <input type="file" id="audio" accept=".mp3,.wav,.ogg,.flac" hidden>
+          <span id="dropText">Audiodatei hierher ziehen oder klicken (mp3, wav, ogg, flac)</span>
+        </label>
+      </div>
+
+      <div id="panel-stems" class="tab-panel" hidden>
+        <div class="stem-upload-grid">
+          <div class="stem-drop" id="drop-stem-guitar">
+            <input type="file" id="stem-guitar" accept=".mp3,.wav,.ogg,.flac" hidden>
+            <span class="stem-label">🎸 Gitarre</span>
+            <span class="stem-filename" id="name-stem-guitar">Keine Datei gewählt</span>
+          </div>
+          <div class="stem-drop" id="drop-stem-bass">
+            <input type="file" id="stem-bass" accept=".mp3,.wav,.ogg,.flac" hidden>
+            <span class="stem-label">🎸 Bass</span>
+            <span class="stem-filename" id="name-stem-bass">Keine Datei gewählt</span>
+          </div>
+          <div class="stem-drop" id="drop-stem-drums">
+            <input type="file" id="stem-drums" accept=".mp3,.wav,.ogg,.flac" hidden>
+            <span class="stem-label">🥁 Drums</span>
+            <span class="stem-filename" id="name-stem-drums">Keine Datei gewählt</span>
+          </div>
+          <div class="stem-drop" id="drop-stem-keyboard">
+            <input type="file" id="stem-keyboard" accept=".mp3,.wav,.ogg,.flac" hidden>
+            <span class="stem-label">🎹 Keyboard</span>
+            <span class="stem-filename" id="name-stem-keyboard">Keine Datei gewählt</span>
+          </div>
+          <div class="stem-drop" id="drop-stem-vocals">
+            <input type="file" id="stem-vocals" accept=".mp3,.wav,.ogg,.flac" hidden>
+            <span class="stem-label">🎤 Vocals</span>
+            <span class="stem-filename" id="name-stem-vocals">Keine Datei gewählt</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row">
+        <label>Songname <input type="text" id="name" placeholder="Mein Song"></label>
+        <label>Künstler <input type="text" id="artist" placeholder="Unbekannt"></label>
+      </div>
+
+      <fieldset class="stems">
+        <legend>Instrumente (Stems)</legend>
+        <label><input type="checkbox" id="st-guitar" checked> Guitar (other)</label>
+        <label><input type="checkbox" id="st-bass" checked> Bass</label>
+        <label><input type="checkbox" id="st-drums" checked> Drums</label>
+        <label><input type="checkbox" id="st-keyboard" checked> Keyboard</label>
+        <label><input type="checkbox" id="st-vocals"> Vocals (Pitch &amp; Lyrics)</label>
+      </fieldset>
+
+      <fieldset class="vocals-config">
+        <legend>🎤 Vocals (Gesang) Modus für YARG</legend>
+        <div class="row">
+          <label>Vocal Modus:
+            <select id="vocals-mode">
+              <option value="none" selected>Keine Vocals generieren</option>
+              <option value="ai">AI Lyrics-Erkennung (Web Speech)</option>
+              <option value="manual">Manuelle Lyrics eingeben</option>
+              <option value="ultrasinger">Ultrasinger (.txt) hochladen</option>
+            </select>
+          </label>
+        </div>
+        <div id="vocals-manual-container" hidden>
+          <label>Manuelle Lyrics (Text):
+            <textarea id="vocals-lyrics" rows="4" placeholder="Schreibe hier die Lyrics. Zeilenumbrüche starten neue Absätze im Spiel."></textarea>
+          </label>
+        </div>
+        <div id="vocals-file-container" hidden>
+          <label class="drop-small" id="drop-vocals-file">
+            <input type="file" id="vocals-file" accept=".txt" hidden>
+            <span id="vocals-file-text">Ultrasinger .txt Datei hierher ziehen oder klicken</span>
+          </label>
+        </div>
+      </fieldset>
+
+      <details class="midi-overrides">
+        <summary>🎹 Optionale MIDI-Overrides (Tonspuren ersetzen)</summary>
+        <p class="sub-detail">Lade eine .mid Datei hoch, um die entsprechende Spur zu überschreiben, anstatt sie aus dem Audio zu generieren.</p>
+        <div class="midi-grid">
+          <div class="midi-field"><label>Guitar MIDI: <input type="file" id="midi-guitar" accept=".mid,.midi"></label></div>
+          <div class="midi-field"><label>Bass MIDI: <input type="file" id="midi-bass" accept=".mid,.midi"></label></div>
+          <div class="midi-field"><label>Drums MIDI: <input type="file" id="midi-drums" accept=".mid,.midi"></label></div>
+          <div class="midi-field"><label>Keyboard MIDI: <input type="file" id="midi-keys" accept=".mid,.midi"></label></div>
+          <div class="midi-field"><label>Vocals MIDI: <input type="file" id="midi-vocals" accept=".mid,.midi"></label></div>
+        </div>
+      </details>
+
+      <fieldset class="stems">
+        <legend>Schwierigkeitsgrade</legend>
+        <label><input type="checkbox" id="diff-Easy"> Easy</label>
+        <label><input type="checkbox" id="diff-Medium"> Medium</label>
+        <label><input type="checkbox" id="diff-Hard"> Hard</label>
+        <label><input type="checkbox" id="diff-Expert" checked> Expert</label>
+      </fieldset>
+
+      <button type="submit" id="go">Chart generieren</button>
+    </form>
+
+    <div id="status" class="status" hidden></div>
+    <progress id="bar" max="100" value="0" hidden></progress>
+    <a id="download" class="download" hidden>⬇️ ZIP herunterladen</a>
+
+    <details class="note">
+      <summary>Wichtige Hinweise &amp; Limitierungen</summary>
+      <p>Die Stem-Trennung läuft über ein ONNX-Modell direkt im Browser
+      (onnxruntime-web). Beim ersten Start wird das Modell heruntergeladen
+      (große Datei) und die Verarbeitung kann je nach Gerät mehrere Minuten
+      dauern. Die erzeugten Charts sind eine <strong>Annäherung</strong> und als
+      Ausgangspunkt zur Nachbearbeitung gedacht (z. B. Moonscraper).</p>
+      <p>Du bist selbst dafür verantwortlich, dass du die Rechte am verarbeiteten
+      Audio besitzt.</p>
+    </details>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js"></script>
+  <script src="config.js"></script>
+  <script src="separation.js"></script>
+  <script src="analysis.js"></script>
+  <script src="chart.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
